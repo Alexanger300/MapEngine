@@ -1,0 +1,88 @@
+@font-face {
+  font-family: 'BABAPRO';
+  src: url('./fonts/BABAPRO-BOLD.TTF') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'ARCHITEXT';
+  src: url(./fonts/ARCHITXT.TTF) format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+
+:root{
+  --dark:#070707; --pink:#AA69A1; --white:#f7d8f6; --violet:#553555
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--pink);color:var(--white);font-family:'ARCHITEXT',system-ui,sans-serif;overflow-x:hidden; font-size:10px}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid #fff;outline-offset:4px}
+
+/* Header */
+header{position:sticky;top:0;z-index:50;background:var(--dark);height:clamp(64px,5.1vw,130px);
+  display:flex;align-items:center;justify-content:space-between;padding:0 clamp(16px,1.5vw,36px)}
+.brand{font-size:clamp(16px,1.4vw,36px)}
+nav{display:flex;gap:clamp(14px,2.6vw,70px);font-size:clamp(12px,.8vw,20px);padding-right:clamp(0px,3vw,80px)}
+nav a{opacity:.85;transition:opacity .2s}
+nav a:hover{opacity:1}
+/* Presentation du projet */
+h1{font-size:30px; text-align: center;font-family: 'BABAPRO',system-ui,sans-serif;}
+#presentation{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(120px,300px);
+  align-items:center;
+  gap:24px;
+  max-width:1100px;
+  margin:0 auto;
+  padding:clamp(24px,4vw,60px);
+}
+#presentation h1{
+  grid-column:1/-1;
+  justify-self:center;
+  text-align:center;
+  margin:0 0 12px;
+}
+#presentation p{
+  grid-column:1;
+  grid-row:2;
+  margin:0;
+  line-height:1.6;
+  font-size:clamp(13px,1vw,18px);
+}
+#presentation img{
+  grid-column:2;
+  grid-row:2;
+  width:100%;
+  max-width:300px;
+  height:auto;
+  justify-self:end;
+}
+
+/* AssetsPresentation */
+#assetspresentation{
+  background-color: var(--dark);
+}
+#assetspresentation > h1{
+  margin-bottom:0;
+}
+@media (max-width:720px){
+  nav{font-size:11px;gap:10px;padding:0}
+  .brand{display:none}
+  header{justify-content:center}
+  #presentation{
+    grid-template-columns:minmax(0,1fr) minmax(80px,120px);
+    gap:12px;
+    padding:24px 16px;
+  }
+  #presentation h1{
+    font-size:24px;
+  }
+}
