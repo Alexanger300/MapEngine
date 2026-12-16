@@ -194,6 +194,11 @@
   cursor: pointer;
 }
 
+.flex-carousel-modal-close:hover {
+  opacity: 1;
+  background: var(--dark);
+}
+
 .flex-carousel-modal-photo {
   width: 100%;
   aspect-ratio: 4 / 3;
@@ -230,11 +235,12 @@
   font: inherit;
   text-decoration: none;
   cursor: pointer;
+  opacity: 0.85;
 }
 
 .flex-carousel-modal-link:hover,
 .asset-details-link:hover {
-  background: var(--violet);
+  opacity: 1;
 }
 
 @media (max-width: 720px) {

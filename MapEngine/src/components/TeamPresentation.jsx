@@ -26,7 +26,7 @@ const team = [
     name: 'Nolan',
     role: 'Modélisateur 3D',
     description: 'Lorem ipsum dolor sit amet. Ut corporis recusandae ex nulla sequi sed quos velit. Sit dolorem dolor ex cumque doloribus et dolorum perferendis et cupiditate blanditiis aut animi sunt et excepturi laboriosam sit nemo fugiat. Ut asperiores facilis qui nobis fuga ut sunt internos aut autem voluptas non similique rerum ab accusamus quisquam quo consequuntur dignissimos.',
-    photo: carre,
+    photo: image2,
   },
   {
     name: 'Alexandre',

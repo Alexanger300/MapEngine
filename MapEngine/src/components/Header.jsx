@@ -1,6 +1,7 @@
 const links = [
   ["presentation", "Présentation"],
-  ["assetspresentation","Assets"]
+  ["assetspresentation","Assets"],
+  ["teampresentation","L'Équipe"]
 ];
 
 export default function Header() {
