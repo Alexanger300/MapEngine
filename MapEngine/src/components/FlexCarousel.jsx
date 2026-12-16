@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Renderer, Program, Mesh, Triangle, Plane, Texture, RenderTarget } from 'ogl';
+import { Link } from 'react-router-dom';
 
 import '../FlexCarousel.css';
 
@@ -292,7 +293,8 @@ const FlexCarousel = ({
   const callbacksRef = useRef({ onChange, onSelect });
   const [active, setActive] = useState(0);
   const [revealed, setRevealed] = useState(false);
-  const [focusOpen, setFocusOpen] = useState(false);
+  const [selectedItem, setSelectedItem] = useState(null);
+  const modalCloseRef = useRef(null);
 
   const base = BEND_PRESETS[preset] || BEND_PRESETS.liquid;
   const pick = (value, key) => (value === undefined || value === null ? base[key] : value);
@@ -331,6 +333,23 @@ const FlexCarousel = ({
   useEffect(() => {
     engineRef.current?.setItems(itemsRef.current);
   }, [itemsKey]);
+
+  useEffect(() => {
+    if (!selectedItem) return undefined;
+
+    const handleKeyDown = event => {
+      if (event.key === 'Escape') setSelectedItem(null);
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    document.body.style.overflow = 'hidden';
+    modalCloseRef.current?.focus();
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = '';
+    };
+  }, [selectedItem]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -536,7 +555,6 @@ const FlexCarousel = ({
       focus.t = 0;
       focus.v = 0;
       focus.pending = -1;
-      setFocusOpen(false);
       introState.readyAt = performance.now();
       dirty = true;
       start();
@@ -607,20 +625,10 @@ const FlexCarousel = ({
       start();
     };
 
-    const openFocus = index => {
-      focus.index = index;
-      focus.pending = -1;
-      focus.target = 1;
-      setFocusOpen(true);
-      dirty = true;
-      start();
-    };
-
     const closeFocus = () => {
       focus.pending = -1;
       if (focus.target === 0) return false;
       focus.target = 0;
-      setFocusOpen(false);
       dirty = true;
       start();
       return true;
@@ -797,8 +805,7 @@ const FlexCarousel = ({
       }
 
       if (focus.pending >= 0 && mode === 'spring' && Math.abs(goal - pos) < 1.5 && Math.abs(vel) < 30) {
-        if (current === focus.pending) openFocus(current);
-        else focus.pending = -1;
+        focus.pending = -1;
       }
 
       if (
@@ -1096,12 +1103,11 @@ const FlexCarousel = ({
       if (!hit) return;
       if (hit.index === activeIndex && Math.abs(goal - pos) < 2) {
         callbacksRef.current.onSelect?.(hit.index, itemsRef.current[hit.index]);
-        if (s.focusOnClick) openFocus(hit.index);
+        setSelectedItem(itemsRef.current[hit.index]);
       } else {
         const rel = (hit.x0 + hit.x1) / 2 - width / 2;
         goal = snapPoint(m, pos + rel);
         mode = 'spring';
-        if (s.focusOnClick) focus.pending = hit.index;
         start();
       }
     };
@@ -1176,7 +1182,7 @@ const FlexCarousel = ({
         e.preventDefault();
         if (closeFocus() || activeIndex < 0) return;
         callbacksRef.current.onSelect?.(activeIndex, itemsRef.current[activeIndex]);
-        if (s.focusOnClick) openFocus(activeIndex);
+        setSelectedItem(itemsRef.current[activeIndex]);
       }
     };
 
@@ -1248,33 +1254,84 @@ const FlexCarousel = ({
   const label = current ? current.title || current.alt || `Image ${active + 1}` : '';
 
   return (
-    <div
-      ref={containerRef}
-      className={`flex-carousel ${className}`.trim()}
-      style={{ ...style, '--flex-carousel-half': `${Math.min(Math.max(cardHeight, 0.05), 1) * 50}%` }}
-      role="region"
-      aria-roledescription="carousel"
-      aria-label="Image carousel"
-      tabIndex={0}
-    >
-        
-      {captions && current && revealed && (
-        <div className="flex-carousel__caption" aria-hidden="true">
-          <span key={active} className="flex-carousel__title">
-            {current.title || current.alt}
-            {current.subtitle && <span className="flex-carousel__subtitle">{current.subtitle}</span>}
-          </span>
-          <span className="flex-carousel__count" data-hidden={focusOpen ? '' : undefined}>
-            <Digits value={active + 1} />
-            <span className="flex-carousel__slash">/</span>
-            <span>{String(list.length).padStart(2, '0')}</span>
-          </span>
+    <>
+      <div
+        ref={containerRef}
+        className={`flex-carousel ${className}`.trim()}
+        style={{ ...style, '--flex-carousel-half': `${Math.min(Math.max(cardHeight, 0.05), 1) * 50}%` }}
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Image carousel"
+        tabIndex={0}
+      >
+        {captions && current && revealed && (
+          <div className="flex-carousel__caption" aria-hidden="true">
+            <span key={active} className="flex-carousel__title">
+              {current.title || current.alt}
+              {current.subtitle && <span className="flex-carousel__subtitle">{current.subtitle}</span>}
+            </span>
+            <span className="flex-carousel__count">
+              <Digits value={active + 1} />
+              <span className="flex-carousel__slash">/</span>
+              <span>{String(list.length).padStart(2, '0')}</span>
+            </span>
+          </div>
+        )}
+        <div className="flex-carousel__live" aria-live="polite" aria-atomic="true">
+          {`${label}, ${active + 1} of ${list.length}`}
+        </div>
+      </div>
+
+      {selectedItem && (
+        <div
+          className="flex-carousel-modal-backdrop"
+          role="presentation"
+          onMouseDown={event => {
+            if (event.target === event.currentTarget) setSelectedItem(null);
+          }}
+        >
+          <div
+            className="flex-carousel-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="flex-carousel-modal-title"
+          >
+            <button
+              ref={modalCloseRef}
+              className="flex-carousel-modal-close"
+              type="button"
+              onClick={() => setSelectedItem(null)}
+              aria-label="Fermer"
+            >
+              ×
+            </button>
+            <img
+              className="flex-carousel-modal-photo"
+              src={selectedItem.src}
+              alt={selectedItem.alt || selectedItem.title || 'Image sélectionnée'}
+            />
+            <div className="flex-carousel-modal-content">
+              <h2 id="flex-carousel-modal-title">
+                {selectedItem.title || selectedItem.alt || 'Image sélectionnée'}
+              </h2>
+              <p>
+                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do
+                eiusmod tempor incididunt ut labore et dolore magna aliqua.
+              </p>
+              {selectedItem.id && (
+                <Link
+                  className="flex-carousel-modal-link"
+                  to={`/assetsDetails/${selectedItem.id}`}
+                  onClick={() => setSelectedItem(null)}
+                >
+                  Voir les détails
+                </Link>
+              )}
+            </div>
+          </div>
         </div>
       )}
-      <div className="flex-carousel__live" aria-live="polite" aria-atomic="true">
-        {`${label}, ${active + 1} of ${list.length}`}
-      </div>
-    </div>
+    </>
   );
 };
 

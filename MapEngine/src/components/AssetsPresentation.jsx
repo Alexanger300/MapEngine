@@ -1,20 +1,14 @@
 import FlexCarousel from './FlexCarousel';
-import image1 from '../assets/image.png'
-import image2 from '../assets/image2.png'
-import image3 from '../assets/image3.png'
-const items = [
-  { src: image1, alt: 'A chrome sculpture', title: 'Iridescence' },
-  { src: image2, alt: 'A figure on a white set', title: 'White Room' },
-  { src: image3, alt: 'A clay bust in profile', title: 'Clay Study', subtitle: 'Studio 04' }
-];
+import assets from './assetsData'
 
 export default function AssetsPresentation(){
     return(
       
 <div style={{ width: '100%', height: '100%', position: 'relative' }}>
   <section id="assetspresentation">
+  <h1>Présentation des Assets</h1>
   <FlexCarousel
-    items={items}
+    items={assets}
     preset="liquid"
     intro="none"
     cardHeight={0.5}
@@ -35,7 +29,7 @@ export default function AssetsPresentation(){
     dispersion={0.45}
     liquid={0}
     followCursor={false}
-    autoplay
+    autoplay={false}
     interval={0.01}
     captureWheel
 />
